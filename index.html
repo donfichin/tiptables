@@ -1491,7 +1491,7 @@ async function cargarTips(){
    ${video?`<video autoplay muted loop playsinline preload="metadata" onclick="this.muted=!this.muted" src="${escapar(video)}"></video>`:""}
    <div class="muted">Publicado el ${new Date(t.created_at).toLocaleDateString("es-AR")}</div>
    <div class="tip-tools">
-    <button type="button" onclick="compartirTip('${t.id}','${escapar(t.title).replace(/'/g,"&#39;")}')">↗ Compartir</button>
+    <button type="button" data-tip="${escapar(t.id)}" data-title="${escapar(t.title)}" onclick="compartirTip(this.dataset.tip,this.dataset.title)">↗ Compartir</button>
     <button type="button" id="fav-${t.id}" data-tip="${t.id}" class="tip-favorite ${esFavorito?"is-saved":""}" aria-pressed="${esFavorito}" onclick="alternarFavorito(this.dataset.tip)">${esFavorito?"🔖 GUARDADO":"♧ GUARDAR EN FAVORITOS"}</button>
    </div>
    <div class="actions">
