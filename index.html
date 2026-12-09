@@ -1488,7 +1488,7 @@ async function cargarTips(){
    </div>
    <h3>${escapar(t.title)}</h3>
    <p>${escapar(t.description)}</p>
-   ${video?`<video autoplay muted loop playsinline preload="metadata" onclick="this.muted=!this.muted" src="${escapar(video)}"></video>`:""}
+   ${video?`<video muted loop playsinline preload="metadata" onclick="this.muted=!this.muted" src="${escapar(video)}"></video>`:""}
    <div class="muted">Publicado el ${new Date(t.created_at).toLocaleDateString("es-AR")}</div>
    <div class="tip-tools">
     <button type="button" data-tip="${escapar(t.id)}" data-title="${escapar(t.title)}" onclick="compartirTip(this.dataset.tip,this.dataset.title)">↗ Compartir</button>
@@ -1503,6 +1503,42 @@ async function cargarTips(){
    <div id="comentarios-${t.id}"></div>
   </article>`;
  }).join("");
+ tipObservarVideos(feed);
+}
+let tipVideoObserver=null;
+function tipObservarVideos(feed){
+ const videos=[...feed.querySelectorAll("video")];
+ if(tipVideoObserver){tipVideoObserver.disconnect();tipVideoObserver=null;}
+ videos.forEach(video=>{video.pause();video.muted=true;});
+ if("IntersectionObserver" in window){
+  tipVideoObserver=new IntersectionObserver(entries=>{
+   entries.forEach(entry=>{
+    const video=entry.target;
+    if(document.hidden||entry.intersectionRatio<0.6){
+     video.pause();
+    }else{
+     const intento=video.play();
+     if(intento&&typeof intento.catch==="function")intento.catch(()=>{});
+    }
+   });
+  },{root:feed,threshold:[0,0.25,0.6,0.85]});
+  videos.forEach(video=>tipVideoObserver.observe(video));
+ }else if(!document.hidden&&videos[0]){
+  const intento=videos[0].play();
+  if(intento&&typeof intento.catch==="function")intento.catch(()=>{});
+ }
+ if(!window.__tipVideoVisibilityHandler){
+  window.__tipVideoVisibilityHandler=true;
+  document.addEventListener("visibilitychange",()=>{
+   const actuales=document.querySelectorAll("#feed video");
+   if(document.hidden){actuales.forEach(video=>video.pause());}
+   else if(tipVideoObserver){actuales.forEach(video=>tipVideoObserver.observe(video));}
+   else if(actuales[0]){
+    const intento=actuales[0].play();
+    if(intento&&typeof intento.catch==="function")intento.catch(()=>{});
+   }
+  });
+ }
 }
 async function votar(tipId,tipo){
  if(!usuario){alert("Iniciá sesión para votar.");return;}
