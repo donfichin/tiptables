@@ -1517,7 +1517,7 @@ async function cargarTips(){
  }).join("");
  tipObservarVideos(feed);
  if(hayMasPublicaciones){
-  feed.insertAdjacentHTML("beforeend", '<div class="tip-load-more" style="min-height:100dvh;display:grid;place-items:center;padding:24px;background:#090f14;color:white;text-align:center"><div><p>Estás al día con las publicaciones más recientes.</p><button type="button" onclick="tipCargarMas()" style="padding:14px 22px;border-radius:24px;background:#b8f0dc;color:#123c37;font-weight:800">Cargar más publicaciones</button></div></div>');
+  feed.insertAdjacentHTML("beforeend", '<div class="tip-load-more" style="min-height:220px;display:grid;place-items:center;padding:24px;background:#090f14;color:white;text-align:center"><div><p>Hay publicaciones anteriores para seguir descubriendo.</p><button type="button" onclick="tipCargarMas()" style="padding:14px 22px;border-radius:24px;background:#b8f0dc;color:#123c37;font-weight:800">Ver publicaciones anteriores</button></div></div>');
  }
 }
 let tipVideoObserver=null;
