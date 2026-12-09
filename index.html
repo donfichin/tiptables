@@ -1033,6 +1033,7 @@ let usuario = null;
 let publicaciones = [];
 let archivoVideo = null;
 let cargaTipsId = 0;
+let tipFeedLimit = 20;
 let tipFollowingIds = [];
 let tipFollowsAvailable = true;
 
@@ -1425,6 +1426,15 @@ async function publicarTip(){
   boton.textContent="Publicar TIP";
  }
 }
+async function tipCargarMas(){
+ const feed=document.getElementById("feed");
+ const posicion=feed.scrollTop;
+ const boton=feed.querySelector(".tip-load-more button");
+ if(boton){boton.disabled=true;boton.textContent="Cargando publicaciones...";}
+ tipFeedLimit+=20;
+ await cargarTips();
+ feed.scrollTop=posicion;
+}
 async function cargarTips(){
  const cargaActual=++cargaTipsId;
  const usuarioActual=usuario;
@@ -1432,7 +1442,7 @@ async function cargarTips(){
  feed.innerHTML='<div class="panel">Cargando publicaciones...</div>';
  let data,error;
  try{
-  const respuesta=await db.from("tips").select("*").order("created_at",{ascending:false});
+  const respuesta=await db.from("tips").select("*").order("created_at",{ascending:false}).limit(tipFeedLimit+1);
   data=respuesta.data;
   error=respuesta.error;
  }catch(e){
@@ -1443,7 +1453,8 @@ async function cargarTips(){
  }
  if(cargaActual!==cargaTipsId)return;
  if(error){feed.innerHTML='<div class="panel">No se pudieron cargar los tips: '+escapar(error.message)+'</div>';return;}
- publicaciones=data||[];
+ const hayMasPublicaciones=(data||[]).length>tipFeedLimit;
+ publicaciones=(data||[]).slice(0,tipFeedLimit);
  tipFollowingIds=[];
  tipFollowsAvailable=true;
  if(usuarioActual){
@@ -1504,6 +1515,9 @@ async function cargarTips(){
   </article>`;
  }).join("");
  tipObservarVideos(feed);
+ if(hayMasPublicaciones){
+  feed.insertAdjacentHTML("beforeend", '<div class="tip-load-more" style="min-height:100dvh;display:grid;place-items:center;padding:24px;background:#090f14;color:white;text-align:center"><div><p>Estás al día con las publicaciones más recientes.</p><button type="button" onclick="tipCargarMas()" style="padding:14px 22px;border-radius:24px;background:#b8f0dc;color:#123c37;font-weight:800">Cargar más publicaciones</button></div></div>');
+ }
 }
 let tipVideoObserver=null;
 function tipObservarVideos(feed){
