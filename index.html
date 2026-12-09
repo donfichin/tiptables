@@ -1390,14 +1390,18 @@ async function publicarTip(){
  boton.disabled=true;
  boton.textContent="Publicando...";
 
+ let nombre=null;
+ let videoSubido=false;
+ let publicacionCreada=false;
  try{
   const ext=(archivoVideo.name.split(".").pop() || "mp4").toLowerCase();
-  const nombre=usuario.id+"/"+crypto.randomUUID()+"."+ext;
+  nombre=usuario.id+"/"+crypto.randomUUID()+"."+ext;
 
   const {error:subida}=await db.storage.from("tip-videos").upload(
    nombre,archivoVideo,{contentType:archivoVideo.type}
   );
   if(subida) throw subida;
+  videoSubido=true;
 
   const {error}=await db.from("tips").insert({
    user_id:usuario.id,
@@ -1407,6 +1411,7 @@ async function publicarTip(){
    video_path:nombre
   });
   if(error) throw error;
+  publicacionCreada=true;
 
   document.getElementById("titulo").value="";
   document.getElementById("descripcion").value="";
@@ -1420,7 +1425,16 @@ async function publicarTip(){
   await cargarTips();
 
  }catch(e){
-  alert("No se pudo publicar: "+e.message);
+  let detalle=e?.message||String(e);
+  if(videoSubido&&!publicacionCreada&&nombre){
+   try{
+    const {error:limpieza}=await db.storage.from("tip-videos").remove([nombre]);
+    if(limpieza) detalle+=" Además, no pudimos retirar automáticamente el video temporal.";
+   }catch(limpieza){
+    detalle+=" Además, no pudimos retirar automáticamente el video temporal.";
+   }
+  }
+  alert("No se pudo publicar: "+detalle);
  }finally{
   boton.disabled=false;
   boton.textContent="Publicar TIP";
