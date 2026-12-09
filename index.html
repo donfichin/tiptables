@@ -1474,9 +1474,10 @@ async function cargarTips(){
  if(cargaActual!==cargaTipsId)return;
  const autores={};
  (perfiles||[]).forEach(p=>autores[p.user_id]=p);
- const {data:votos}=await db.from("tip_votes").select("tip_id,user_id,vote_type");
+ const tipIds=publicaciones.map(t=>t.id);
+ const {data:votos}=await db.from("tip_votes").select("tip_id,user_id,vote_type").in("tip_id",tipIds);
  if(cargaActual!==cargaTipsId)return;
- const {data:comentarios}=await db.from("tip_comments").select("tip_id");
+ const {data:comentarios}=await db.from("tip_comments").select("tip_id").in("tip_id",tipIds);
  if(cargaActual!==cargaTipsId)return;
  const conteo={};
  (votos||[]).forEach(v=>{
