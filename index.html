@@ -939,6 +939,11 @@ html,body,main{background:#101b22!important}
  #tipBottomNav{padding-left:4px!important;padding-right:4px!important}
  #tipBottomNav button{min-width:48px!important;padding-left:4px!important;padding-right:4px!important}
 }
+
+/* Búsqueda de creadores con acción visible y cómoda en celular */
+.tip-friends-search-form{display:flex;gap:8px;align-items:stretch;margin:19px 0 12px}
+.tip-friends-search-form .tip-friends-search{flex:1;min-width:0;margin:0}
+.tip-friends-search-button{flex:0 0 auto;min-width:92px;padding:12px 14px;border-radius:14px;background:#173f49;color:#fff;font-size:13px;font-weight:800}
 </style>
 </head>
 <body>
@@ -1003,7 +1008,7 @@ html,body,main{background:#101b22!important}
 <div id="tipTopTabs"><span class="tip-brand"><img src="./icon.svg" alt="" aria-hidden="true"><span class="tip-brand-name">TIP<span>NOVA</span></span></span><div class="tip-tabs"><button onclick="tipTopSelect(this,'LIVE')">LIVE</button><button onclick="tipTopSelect(this,'COMUNIDAD')">Comunidad</button><button onclick="tipTopSelect(this,'SIGUIENDO')">Siguiendo</button><button class="active" onclick="tipTopSelect(this,'PARA TI')">Para ti</button></div><button class="tip-top-search" aria-label="Buscar" onclick="tipOpenSearch()">⌕</button></div>
 <nav id="tipBottomNav">
  <button id="navHome" class="active" aria-current="page" onclick="tipGoHome()"><b>⌂</b><span>Inicio</span></button>
- <button id="navFriends" onclick="tipOpenFriends()"><b aria-hidden="true"><svg viewBox="0 0 28 28" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3.2"/><path d="M3.8 21v-1.3a6.2 6.2 0 0 1 12.4 0V21z"/><circle cx="20" cy="9" r="2.5"/><path d="M18.4 15.2a5 5 0 0 1 5.8 4.9V21h-5"/></svg></b><span>Amigos</span></button>
+ <button id="navFriends" onclick="tipOpenFriends()"><b aria-hidden="true"><svg viewBox="0 0 28 28" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3.2"/><path d="M3.8 21v-1.3a6.2 6.2 0 0 1 12.4 0V21z"/><circle cx="20" cy="9" r="2.5"/><path d="M18.4 15.2a5 5 0 0 1 5.8 4.9V21h-5"/></svg></b><span>Creadores</span></button>
  <button id="navCrear" onclick="tipOpenCreate()"><b>＋</b><span>Crear</span></button>
  <button id="navMessages" onclick="tipOpenMessages()"><b>▤</b><span>Mensajes</span></button>
  <button id="navProfile" onclick="tipSetActiveNav('navProfile');tipOpenAccount()"><b>♙</b><span>Perfil</span></button>
@@ -1016,7 +1021,7 @@ html,body,main{background:#101b22!important}
 <div id="tipFriendsOverlay" class="tip-friends-overlay" onclick="if(event.target===this)tipCloseFriends()">
  <section class="tip-friends-panel" aria-label="Descubrir creadores">
   <div class="tip-friends-heading"><div><p class="tip-friends-eyebrow">COMUNIDAD TIPNOVA</p><h2>Descubrí creadores</h2><p>Encontrá personas que comparten lo que saben.</p></div><button class="tip-friends-close" onclick="tipCloseFriends()" aria-label="Cerrar">×</button></div>
-  <input id="tipFriendsQuery" class="tip-friends-search" type="search" placeholder="Buscar por nombre o usuario" oninput="tipFilterCreators()" aria-label="Buscar creadores">
+  <form class="tip-friends-search-form" onsubmit="event.preventDefault();tipFilterCreators()"><input id="tipFriendsQuery" class="tip-friends-search" type="search" placeholder="Buscar por nombre o usuario" oninput="tipFilterCreators()" aria-label="Buscar creadores"><button type="submit" class="tip-friends-search-button">BUSCAR</button></form>
   <div id="tipFriendsList" class="tip-friends-list"></div>
   <p class="tip-friends-note">Por ahora podés descubrir creadores y visitar sus perfiles. Podés abrir sus perfiles y seguirlos para ver sus publicaciones en la pestaña Siguiendo.</p>
  </section>
