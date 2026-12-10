@@ -1305,7 +1305,7 @@ function tipFilterCreators(){
   const p=c.profile||{},name=p.display_name||p.username||"Miembro de TIPNOVA";
   const initial=escapar(name.trim().charAt(0).toUpperCase()||"T");
   const detalle=p.bio?escapar(p.bio):"Perfil de la comunidad";
-  return '<button class="tip-creator-card" onclick="verPerfilPublico(\\''+escapar(c.user_id)+'\\')"><span class="tip-creator-avatar">'+initial+'</span><span class="tip-creator-info"><strong>'+escapar(name)+'</strong><small>'+(p.username?'@'+escapar(p.username)+' · ':'')+detalle+'</small></span><span class="tip-creator-arrow">›</span></button>';
+  return '<button class="tip-creator-card" onclick="verPerfilPublico(\''+escapar(c.user_id)+'\')"><span class="tip-creator-avatar">'+initial+'</span><span class="tip-creator-info"><strong>'+escapar(name)+'</strong><small>'+(p.username?'@'+escapar(p.username)+' · ':'')+detalle+'</small></span><span class="tip-creator-arrow">›</span></button>';
  }).join("")||'<div class="tip-friends-empty">'+(tipCreators.length?'No encontramos creadores con ese nombre.':'Todavía no hay perfiles públicos. Cuando alguien complete su perfil, aparecerá acá.')+'</div>';
 }
 function tipCloseFriends(){document.getElementById("tipFriendsOverlay").classList.remove("open");tipSetActiveNav("navHome");}
