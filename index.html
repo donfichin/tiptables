@@ -1280,23 +1280,18 @@ async function tipOpenFriends(){
  const panel=document.getElementById("tipFriendsOverlay");
  const body=document.getElementById("tipFriendsList");
  panel.classList.add("open");
- body.innerHTML='<div class="tip-friends-loading">Buscando creadores de TIPNOVA...</div>';
+ body.innerHTML='<div class="tip-friends-loading">Buscando perfiles de la comunidad...</div>';
  try{
-  if(!publicaciones.length) await cargarTips();
-  const ids=[...new Set(publicaciones.map(t=>t.user_id).filter(Boolean))];
-  if(!ids.length){
-   body.innerHTML='<div class="tip-friends-empty"><strong>Todavía no hay creadores para mostrar.</strong><p>Cuando la comunidad publique sus primeros videos, vas a poder descubrirlos acá.</p></div>';
-   tipCreators=[];return;
-  }
-  const {data,error}=await db.from("profiles").select("user_id,username,display_name,bio").in("user_id",ids);
+  // Consultar perfiles directamente: no depender de los videos ya cargados en el feed.
+  const {data,error}=await db.from("profiles")
+   .select("user_id,username,display_name,bio")
+   .order("created_at",{ascending:false})
+   .limit(100);
   if(error) throw error;
-  const map={};(data||[]).forEach(p=>map[p.user_id]=p);
-  const counts={};publicaciones.forEach(t=>counts[t.user_id]=(counts[t.user_id]||0)+1);
-  tipCreators=ids.map(id=>({user_id:id,profile:map[id]||{},count:counts[id]||0}))
-   .sort((a,b)=>b.count-a.count);
+  tipCreators=(data||[]).map(p=>({user_id:p.user_id,profile:p}));
   tipFilterCreators();
  }catch(e){
-  body.innerHTML='<div class="tip-friends-empty">No se pudieron cargar los creadores. '+escapar(e.message)+'</div>';
+  body.innerHTML='<div class="tip-friends-empty">No se pudieron cargar los creadores. '+escapar(e.message||e)+'</div>';
  }
 }
 function tipFilterCreators(){
@@ -1309,8 +1304,9 @@ function tipFilterCreators(){
  body.innerHTML=found.map(c=>{
   const p=c.profile||{},name=p.display_name||p.username||"Miembro de TIPNOVA";
   const initial=escapar(name.trim().charAt(0).toUpperCase()||"T");
-  return '<button class="tip-creator-card" onclick="verPerfilPublico(\''+escapar(c.user_id)+'\')"><span class="tip-creator-avatar">'+initial+'</span><span class="tip-creator-info"><strong>'+escapar(name)+'</strong><small>'+(p.username?'@'+escapar(p.username)+' · ':'')+c.count+' publicación(es)</small></span><span class="tip-creator-arrow">›</span></button>';
- }).join("")||'<div class="tip-friends-empty">No encontramos creadores con ese nombre.</div>';
+  const detalle=p.bio?escapar(p.bio):"Perfil de la comunidad";
+  return '<button class="tip-creator-card" onclick="verPerfilPublico(\\''+escapar(c.user_id)+'\\')"><span class="tip-creator-avatar">'+initial+'</span><span class="tip-creator-info"><strong>'+escapar(name)+'</strong><small>'+(p.username?'@'+escapar(p.username)+' · ':'')+detalle+'</small></span><span class="tip-creator-arrow">›</span></button>';
+ }).join("")||'<div class="tip-friends-empty">'+(tipCreators.length?'No encontramos creadores con ese nombre.':'Todavía no hay perfiles públicos. Cuando alguien complete su perfil, aparecerá acá.')+'</div>';
 }
 function tipCloseFriends(){document.getElementById("tipFriendsOverlay").classList.remove("open");tipSetActiveNav("navHome");}
 
